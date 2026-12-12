@@ -1,124 +1,454 @@
-<!doctype html>
-<html>
-	<head>
-		<meta charset="utf-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
-		/>
-		<title>Ultraviolet | Sophisticated Web Proxy</title>
-		<meta
-			name="description"
-			content="Ultraviolet is a highly sophisticated proxy used for evading internet censorship or accessing websites in a controlled sandbox using the power of service-workers. Unblock sites today!"
-		/>
-		<meta
-			name="keywords"
-			content="proxy, web proxy, ultraviolet, service workers, unblock websites, unblock chromebook, free web proxy, proxy list, proxy sites, un block chromebook, online proxy, proxy server, proxysite, proxy youtube, bypass securly, bypass iboss, bypass lightspeed filter, holy unblocker, chromebooks, titanium network, unblock youtube, youtube proxy, unblocked youtube, youtube unblocked"
-		/>
-		<meta
-			name="theme-color"
-			media="(prefers-color-scheme: dark)"
-			content="#434c5e"
-		/>
-		<meta name="googlebot" content="index, follow, snippet" />
-		<link rel="shortcut icon" content="favicon.ico" />
-		<link rel="stylesheet" href="index.css" />
-		
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>♦️ Póker</title>
+  <script src="uv/uv.bundle.js" defer></script>
+  <script src="uv/uv.config.js" defer></script>
+  <script src="register-sw.js" defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: #0d1117;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
 
-		<script src="baremux/index.js"></script>
-		<script src="uv/uv.bundle.js"></script>
-		<script src="uv/uv.config.js"></script>
+    /* Fondo animado con cartas de póker flotando */
+    #cards-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .floating-card {
+      position: absolute;
+      bottom: -80px;
+      user-select: none;
+      opacity: 0.16;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.2; }
+      85% { opacity: 0.2; }
+      100% { transform: translateY(-115vh) rotate(360deg); opacity: 0; }
+    }
 
-		<script type="application/ld+json">
-			{
-				"@context": "https://schema.org",
-				"@type": "FAQPage",
-				"mainEntity": [
-					{
-						"@type": "Question",
-						"name": "What is Ultraviolet (Web Proxy)?",
-						"acceptedAnswer": {
-							"@type": "Answer",
-							"text": "Highly sophisticated proxy used for evading internet censorship or accessing websites in a controlled sandbox using the power of service-workers and more!"
-						}
-					},
-					{
-						"@type": "Question",
-						"name": "How do I unblock sites using Ultraviolet?",
-						"acceptedAnswer": {
-							"@type": "Answer",
-							"text": "Simply head to an official site featuring Ultraviolet such as Holy Unblocker or Incognito! You can also self-host Ultraviolet on your own web server for maximum privacy."
-						}
-					},
-					{
-						"@type": "Question",
-						"name": "What if Ultraviolet is blocked or not working?",
-						"acceptedAnswer": {
-							"@type": "Answer",
-							"text": "Join the Titanium Network Discord at discord.gg/unblock!"
-						}
-					}
-				]
-			}
-		</script>
-	</head>
+    /* Barra superior de pestañas estilo Google Chrome */
+    .chrome-tabs {
+      position: relative;
+      z-index: 20;
+      background: #010409;
+      display: flex;
+      align-items: center;
+      padding: 6px 10px 0 10px;
+      gap: 4px;
+      border-bottom: 1px solid #21262d;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chrome-tabs::-webkit-scrollbar { display: none; }
+    .tab-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #161b22;
+      color: #8b949e;
+      padding: 7px 12px;
+      border-radius: 10px 10px 0 0;
+      font-size: 0.84rem;
+      cursor: pointer;
+      min-width: 120px;
+      max-width: 200px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      user-select: none;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-item:hover { background: #1f242c; color: #c9d1d9; }
+    .tab-item.active {
+      background: #0d1117;
+      color: #ffffff;
+      border-color: #30363d;
+      font-weight: 600;
+    }
+    .tab-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .tab-close {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: #8b949e;
+    }
+    .tab-close:hover { background: rgba(239, 68, 68, 0.25); color: #ef4444; }
+    .add-tab-btn {
+      background: transparent;
+      color: #c9d1d9;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+    }
+    .add-tab-btn:hover { background: #21262d; color: #fff; }
 
-	<body>
-		<div
-			title="Ultraviolet Logo"
-			class="flex-center logo-wrapper header-center"
-		>
-			<img class="logo" src="uv.png" alt="Ultraviolet" />
-			<h1>Ultraviolet | TN</h1>
-		</div>
-		<div class="flex-center desc left-margin">
-			<p>
-				Ultraviolet is highly sophisticated proxy used for evading internet
-				censorship.
-			</p>
-		</div>
+    /* Barra de navegación y Modo Escudo */
+    .nav-toolbar {
+      position: relative;
+      z-index: 20;
+      background: #0d1117;
+      border-bottom: 1px solid #21262d;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-btn {
+      background: #161b22;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-btn:hover { border-color: #ef4444; color: #fff; }
+    .top-search-form {
+      flex: 1;
+      display: flex;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 2px 12px;
+    }
+    .top-search-form:focus-within { border-color: #ef4444; }
+    .top-search-form input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 0.88rem;
+      padding: 5px 6px;
+      outline: none;
+    }
+    .shield {
+      background: #161b22;
+      color: #fff;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: border-color 0.2s;
+    }
+    .shield:hover { border-color: #ef4444; }
 
-		<form id="uv-form" class="flex-center">
-			<input
-				id="uv-search-engine"
-				value="https://www.google.com/search?q=%s"
-				type="hidden"
-			/>
-			<input id="uv-address" type="text" placeholder="Search the web freely" />
-		</form>
-		<div class="desc left-margin">
-			<p id="uv-error"></p>
-			<pre id="uv-error-code"></pre>
-		</div>
-		<footer>
-			<div>
-				<a
-					title="The TitaniumNetwork GitHub organization"
-					href="https://github.com/titaniumnetwork-dev"
-					>TitaniumNetwork</a
-				>
-				<a title="The TitaniumNetwork Discord" href="https://discord.gg/unblock"
-					>Discord</a
-				>
-				<a
-					title="The TompHTTP GitHub organization"
-					href="https://github.com/tomphttp"
-					>TompHTTP</a
-				>
-				<a
-					title="The official deployment repository for Ultraviolet"
-					href="https://github.com/titaniumnetwork-dev/Ultraviolet-App"
-					>GitHub</a
-				>
-				<a title="License information" href="credits.html">Credits</a>
-			</div>
-			<div>
-				<span>Ultraviolet &copy; TN 2023</span>
-			</div>
-		</footer>
-		<iframe style="display: none" id="uv-frame"></iframe>
-		<script src="register-sw.js"></script>
-		<script src="search.js"></script>
-		<script src="index.js"></script>
-	</body>
+    /* Área principal (Portada ♦ Póker + Iframes de cada pestaña) */
+    .viewport {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .home-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .logo { font-size: 3.8rem; font-weight: 800; margin-bottom: 10px; text-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+    .diamond { color: #ef4444; text-shadow: 0 0 22px rgba(239, 68, 68, 0.55); }
+    .sub { color: #8b949e; margin-bottom: 28px; }
+    .center-form {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      background: rgba(22, 27, 34, 0.92);
+      border: 1px solid #30363d;
+      border-radius: 50px;
+      padding: 6px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    .center-form:focus-within { border-color: #ef4444; }
+    .center-form input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #fff;
+      padding: 12px 18px;
+      font-size: 1rem;
+      outline: none;
+    }
+    .center-form button {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 40px;
+      padding: 12px 26px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .center-form button:hover { background: #dc2626; }
+    #error { color: #ef4444; margin-top: 15px; font-size: 0.9rem; text-align: center; }
+
+    .iframes-box {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+    }
+    .iframes-box.active { display: block; }
+    .uv-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+    .uv-frame.active { display: block; }
+  </style>
+</head>
+<body>
+  <div id="cards-bg"></div>
+
+  <!-- Barra de pestañas múltiples -->
+  <div class="chrome-tabs" id="tabsBar">
+    <button class="add-tab-btn" id="addTabBtn" title="Nueva pestaña">+</button>
+  </div>
+
+  <!-- Barra de controles y dirección -->
+  <div class="nav-toolbar">
+    <button class="nav-btn" id="backBtn" title="Atrás">←</button>
+    <button class="nav-btn" id="reloadBtn" title="Recargar">↻</button>
+    <button class="nav-btn" id="homeBtn" title="Inicio ♦ Póker">🏠</button>
+    <form class="top-search-form" id="topBarForm">
+      <input type="text" id="topUrlInput" placeholder="Busca en Mojeek o escribe una URL (ej. tiktok.com)...">
+    </form>
+    <button class="shield" id="sb">🂡 Modo Escudo</button>
+  </div>
+
+  <!-- Contenido de las pestañas -->
+  <div class="viewport">
+    <div class="home-screen" id="homeScreen">
+      <div class="logo"><span class="diamond">♦</span> Póker</div>
+      <p class="sub">Motor Ultraviolet con búsqueda Mojeek</p>
+
+      <form class="center-form" id="uv-form">
+        <input id="uv-address" type="text" placeholder="Busca en Mojeek o escribe una URL (ej. tiktok.com)..." required autofocus>
+        <button type="submit">Ir</button>
+      </form>
+      <p id="error"></p>
+    </div>
+
+    <div class="iframes-box" id="iframesBox"></div>
+  </div>
+
+  <script>
+    // 1. Cartas de póker flotando en el fondo
+    const bg = document.getElementById("cards-bg");
+    const icons = ["🂡", "🂱", "🃁", "🃑", "🂮", "🂾", "🃎", "🃞", "♠", "♥", "♦", "♣"];
+    for (let i = 0; i < 36; i++) {
+      const el = document.createElement("span");
+      const icon = icons[Math.floor(Math.random() * icons.length)];
+      el.className = "floating-card";
+      el.textContent = icon;
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (24 + Math.random() * 36) + "px";
+      el.style.color = (icon === "♥" || icon === "♦" || icon === "🂱" || icon === "🃁" || icon === "🂾" || icon === "🃎") ? "#ef4444" : "#ffffff";
+      el.style.animationDuration = (10 + Math.random() * 16) + "s";
+      el.style.animationDelay = (-Math.random() * 20) + "s";
+      bg.appendChild(el);
+    }
+
+    // 2. Modo Escudo (about:blank)
+    if (window.self !== window.top) document.getElementById("sb").style.display = "none";
+    document.getElementById("sb").onclick = () => {
+      const u = location.href;
+      const w = window.open("about:blank", "_blank");
+      if (!w) return alert("Activa las ventanas emergentes (pop-ups) para usar el Modo Escudo.");
+      w.document.write('<style>body,html{margin:0;height:100%;overflow:hidden}iframe{width:100%;height:100%;border:none}</style><iframe src="' + u + '" allowfullscreen></iframe>');
+      w.document.close();
+      location.replace("https://google.com");
+    };
+
+    // 3. Sistema de pestañas estilo Google Chrome conectado a Ultraviolet
+    let tabs = [];
+    let currentTabId = null;
+    const tabsBar = document.getElementById("tabsBar");
+    const addTabBtn = document.getElementById("addTabBtn");
+    const homeScreen = document.getElementById("homeScreen");
+    const iframesBox = document.getElementById("iframesBox");
+    const topUrlInput = document.getElementById("topUrlInput");
+    const errorText = document.getElementById("error");
+
+    function createTab() {
+      const id = "t_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const iframe = document.createElement("iframe");
+      iframe.className = "uv-frame";
+      iframesBox.appendChild(iframe);
+
+      tabs.push({ id, title: "♦ Póker", rawUrl: "", isHome: true, iframe });
+      selectTab(id);
+    }
+
+    function selectTab(id) {
+      currentTabId = id;
+      const tab = tabs.find(t => t.id === id);
+      if (!tab) return;
+
+      renderTabs();
+      document.querySelectorAll(".uv-frame").forEach(f => f.classList.remove("active"));
+
+      if (tab.isHome) {
+        homeScreen.style.display = "flex";
+        iframesBox.classList.remove("active");
+        topUrlInput.value = "";
+        document.getElementById("uv-address").value = "";
+        document.getElementById("uv-address").focus();
+      } else {
+        homeScreen.style.display = "none";
+        iframesBox.classList.add("active");
+        tab.iframe.classList.add("active");
+        topUrlInput.value = tab.rawUrl;
+      }
+    }
+
+    function closeTab(id, event) {
+      if (event) event.stopPropagation();
+      const idx = tabs.findIndex(t => t.id === id);
+      if (idx === -1) return;
+
+      tabs[idx].iframe.remove();
+      tabs.splice(idx, 1);
+
+      if (tabs.length === 0) {
+        createTab();
+      } else if (currentTabId === id) {
+        const nextTab = tabs[Math.max(0, idx - 1)];
+        selectTab(nextTab.id);
+      } else {
+        renderTabs();
+      }
+    }
+
+    function renderTabs() {
+      document.querySelectorAll(".tab-item").forEach(el => el.remove());
+      tabs.forEach(t => {
+        const el = document.createElement("div");
+        el.className = "tab-item" + (t.id === currentTabId ? " active" : "");
+        el.innerHTML = `<span class="tab-title">${t.title}</span><span class="tab-close" title="Cerrar pestaña">×</span>`;
+        el.onclick = () => selectTab(t.id);
+        el.querySelector(".tab-close").onclick = (e) => closeTab(t.id, e);
+        tabsBar.insertBefore(el, addTabBtn);
+      });
+    }
+
+    async function launchUltraviolet(rawQuery) {
+      const val = rawQuery.trim();
+      if (!val) return;
+      errorText.textContent = "";
+
+      try {
+        await registerSW();
+      } catch (err) {
+        errorText.textContent = "Error al iniciar Ultraviolet: " + err.message;
+        return;
+      }
+
+      let targetUrl = val;
+      if (!/^https?:\/\//i.test(val)) {
+        if (/^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/.*)?$/.test(val)) {
+          targetUrl = "https://" + val;
+        } else {
+          targetUrl = "https://mojeek.com" + encodeURIComponent(val);
+        }
+      }
+
+      const tab = tabs.find(t => t.id === currentTabId);
+      if (!tab) return;
+
+      tab.isHome = false;
+      tab.rawUrl = targetUrl;
+      try {
+        tab.title = new URL(targetUrl).hostname.replace("www.", "");
+      } catch (e) {
+        tab.title = val;
+      }
+
+      tab.iframe.src = __uv$config.prefix + __uv$config.encodeUrl(targetUrl);
+      selectTab(tab.id);
+    }
+
+    // Eventos de navegación y pestañas
+    addTabBtn.onclick = () => createTab();
+
+    document.getElementById("uv-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      launchUltraviolet(document.getElementById("uv-address").value);
+    });
+
+    document.getElementById("topBarForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      launchUltraviolet(topUrlInput.value);
+    });
+
+    document.getElementById("homeBtn").onclick = () => {
+      const tab = tabs.find(t => t.id === currentTabId);
+      if (!tab) return;
+      tab.isHome = true;
+      tab.rawUrl = "";
+      tab.title = "♦ Póker";
+      tab.iframe.src = "about:blank";
+      selectTab(tab.id);
+    };
+
+    document.getElementById("backBtn").onclick = () => {
+      const tab = tabs.find(t => t.id === currentTabId);
+      if (tab && !tab.isHome) {
+        try { tab.iframe.contentWindow.history.back(); } catch (e) {}
+      }
+    };
+
+    document.getElementById("reloadBtn").onclick = () => {
+      const tab = tabs.find(t => t.id === currentTabId);
+      if (tab && !tab.isHome) {
+        try { tab.iframe.contentWindow.location.reload(); } catch (e) { tab.iframe.src = tab.iframe.src; }
+      }
+    };
+
+    // Abrir primera pestaña al iniciar
+    createTab();
+  </script>
+</body>
 </html>
